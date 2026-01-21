@@ -1,2 +1,0 @@
-# Mark package directories
-pass
