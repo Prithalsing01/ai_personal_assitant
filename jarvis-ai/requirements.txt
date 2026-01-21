@@ -10,3 +10,6 @@ duckduckgo-search
 pinecone-client
 langchain-pinecone
 python-dotenv
+langchain-google-genai
+langchain-huggingface
+sentence-transformers

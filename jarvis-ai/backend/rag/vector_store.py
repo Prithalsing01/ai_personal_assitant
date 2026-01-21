@@ -2,7 +2,7 @@ import os
 import time
 from pinecone import Pinecone, ServerlessSpec
 from langchain_pinecone import PineconeVectorStore
-from langchain_ollama import OllamaEmbeddings
+# from langchain_ollama import OllamaEmbeddings
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -31,7 +31,12 @@ class RAGVectorStore:
             while not self.pc.describe_index(self.index_name).status['ready']:
                 time.sleep(1)
 
+        # Previous Ollama embeddings
+        from langchain_ollama import OllamaEmbeddings
         self.embeddings = OllamaEmbeddings(model="llama3.1") 
+        
+        # from langchain_huggingface import HuggingFaceEmbeddings
+        # self.embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
         self.vector_store = PineconeVectorStore(
             index_name=self.index_name,

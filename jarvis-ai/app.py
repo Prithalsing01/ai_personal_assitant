@@ -56,7 +56,13 @@ if prompt := st.chat_input("How can I help you today?"):
                                 status_container.write(f"🛠️ **Calling Tool:** `{tool_call['name']}`")
                         else:
                             # Final response content
-                            full_response = last_msg.content
+                            content = last_msg.content
+                            if isinstance(content, list):
+                                # Extract text from content list (Gemini style)
+                                full_response = "".join([c.get("text", "") for c in content if isinstance(c, dict) and c.get("type") == "text"])
+                            else:
+                                full_response = content
+                                
                             message_placeholder.markdown(full_response)
                             
                     elif node == "tools":

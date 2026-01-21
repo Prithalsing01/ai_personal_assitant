@@ -9,7 +9,7 @@ from backend.llm.model import llm
 from backend.prompts.system_prompt import SYSTEM_PROMPT
 from backend.tools.web_search import web_search
 from backend.tools.web_scraper import web_scraper
-from backend.rag.rag_tool import search_local_memory
+from backend.rag.rag_tool import search_scraped_knowledge
 from backend.logger import logger
 
 
@@ -17,7 +17,7 @@ class AgentState(TypedDict):
     messages: Sequence[BaseMessage]
 
 
-tools = [web_search, web_scraper, search_local_memory]
+tools = [web_search, web_scraper, search_scraped_knowledge]
 llm_with_tools = llm.bind_tools(tools)
 
 # Define Logic
@@ -32,14 +32,27 @@ def reason_node(state: AgentState):
     ])
     
     chain = prompt | llm_with_tools
+    
     response = chain.invoke({"messages": messages})
     
+    # Ensure response content is a string (Gemini sometimes returns a list)
+    if isinstance(response.content, list):
+        response.content = "".join([c.get("text", "") for c in response.content if isinstance(c, dict) and c.get("type") == "text"])
+
+    # CRITICAL: Gemini requires 'content' to be non-empty even for tool calls.
+    # If content is empty/None, set it to a single space.
+    if not response.content:
+        response.content = " "
+
     if response.tool_calls:
         for tool_call in response.tool_calls:
             logger.info(f"🛠️ [TOOL CALL] Agent requested: {tool_call['name']}")
     else:
         logger.info("✍️ [AGENT] Generated final response")
-        
+
+    # Log history size for debugging "N/A" processing issues
+    logger.info(f"📊 [DEBUG] Current message history: {len(messages)} messages")
+
     return {"messages": [response]}
 
 def should_continue(state: AgentState):

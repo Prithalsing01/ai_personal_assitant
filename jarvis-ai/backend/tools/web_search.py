@@ -8,8 +8,8 @@ search = DuckDuckGoSearchRun()
 @tool
 def web_search(query: str) -> str:
     """
-    Search the web for current information or specific topics.
-    Use this when you don't know the answer or need to find a URL to scrape.
+    Search the web ONLY for current, real-time information or specific news 
+    that you could not possibly know from your internal training data.
     """
     logger.info(f"🔍 [LOG] Web Search Query: {query}")
     try:

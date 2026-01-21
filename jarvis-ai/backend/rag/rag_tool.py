@@ -9,13 +9,14 @@ except Exception as e:
     vector_store = None
 
 @tool
-def search_local_memory(query: str) -> str:
+def search_scraped_knowledge(query: str) -> str:
     """
-    Search your internal memory (Pinecone) for documents you have previously scraped.
-    Use this to recall details from specific URLs you read earlier.
-    If this returns no results, you should try `web_search`.
+    Search documents you have previously scraped (e.g., from URLs).
+    Use this ONLY if the user specifically asks about previously read content 
+    or if the information is likely to be in the specific URLs you have indexed.
+    This is NOT for general conversation history.
     """
-    logger.info(f"🧠 [LOG] Searching Local Memory for: {query}")
+    logger.info(f"🧠 [LOG] Searching Scraped Knowledge for: {query}")
     if not vector_store:
         return "Error: Knowledge base not active."
         
@@ -23,8 +24,8 @@ def search_local_memory(query: str) -> str:
     docs = retriever.invoke(query)
     
     if not docs:
-        logger.warning("⚠️ [LOG] No relevant docs in memory.")
-        return "No relevant information found in memory. Please try `web_search`."
+        logger.warning("⚠️ [LOG] No relevant docs in knowledge base.")
+        return "No relevant information found in the knowledge base."
     
     logger.info(f"📚 [LOG] Found {len(docs)} relevant chunks.")
     # Format docs
